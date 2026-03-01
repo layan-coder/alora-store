@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALORA Store</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Cairo',sans-serif;
+}
+
+body{
+background:#f8f8f8;
+color:#222;
+}
+
+header{
+background:#111;
+color:white;
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-size:24px;
+font-weight:800;
+letter-spacing:2px;
+}
+
+nav a{
+color:white;
+text-decoration:none;
+margin:0 15px;
+font-weight:600;
+cursor:pointer;
+}
+
+.page{
+display:none;
+padding:40px;
+min-height:80vh;
+}
+
+.active{
+display:block;
+}
+
+button{
+padding:10px 20px;
+border:none;
+background:#111;
+color:white;
+cursor:pointer;
+border-radius:5px;
+margin-top:10px;
+}
+
+button:hover{
+background:#444;
+}
+
+.hero{
+text-align:center;
+padding:80px 20px;
+}
+
+.hero h1{
+font-size:42px;
+margin-bottom:15px;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+margin-top:30px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+text-align:center;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.search-box{
+margin-bottom:20px;
+}
+
+.search-box input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+.cart-item{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:8px;
+}
+
+.payment{
+background:white;
+padding:40px;
+border-radius:12px;
+text-align:center;
+}
+
+footer{
+text-align:center;
+padding:15px;
+background:#111;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ALORA</div>
+<nav>
+<a onclick="showPage('home')">الرئيسية</a>
+<a onclick="showPage('products')">المنتجات</a>
+<a onclick="showPage('cart')">السلة</a>
+</nav>
+</header>
+
+<!-- الصفحة الترحيبية -->
+<section id="home" class="page active">
+<div class="hero">
+<h1>مرحباً بك في ALORA</h1>
+<p>متجر عناية فاخر بتصميم عصري</p>
+<button onclick="showPage('login')">ابدئي التسوق</button>
+</div>
+</section>
+
+<!-- تسجيل الدخول -->
+<section id="login" class="page">
+<h2>تسجيل الدخول</h2>
+<br>
+<input type="text" placeholder="اسم المستخدم"><br><br>
+<input type="password" placeholder="كلمة المرور"><br>
+<button onclick="showPage('products')">دخول</button>
+<button onclick="showPage('products')">دخول ك ضيف</button>
+</section>
+
+<!-- صفحة المنتجات -->
+<section id="products" class="page">
+<h2>منتجات العناية</h2>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="ابحثي عن منتج..." onkeyup="searchProducts()">
+</div>
+
+<div class="products" id="productList"></div>
+</section>
+
+<!-- صفحة السلة -->
+<section id="cart" class="page">
+<h2>سلة المشتريات</h2>
+<div id="cartItems"></div>
+<button onclick="showPage('payment')">إتمام الطلب</button>
+</section>
+
+<!-- صفحة الدفع -->
+<section id="payment" class="page">
+<div class="payment">
+<h2>صفحة الدفع</h2>
+<p>هذه صفحة دفع تجريبية لمشروع تعليمي.</p>
+<p>لا يتم سحب أي أموال ولا يوجد توصيل.</p>
+<button onclick="showPage('home')">العودة للرئيسية</button>
+</div>
+</section>
+
+<footer>
+© 2026 ALORA - مشروع متجر وهمي
+</footer>
+
+<script>
+const products = [
+{name:"ALORA Glow Serum",price:120,img:"https://images.unsplash.com/photo-1600185365483-26d7a4cc7519"},
+{name:"ALORA Rose Cleanser",price:95,img:"https://images.unsplash.com/photo-1585386959984-a41552262d11"},
+{name:"ALORA Silk Cream",price:150,img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c"},
+{name:"ALORA Hydration Mask",price:85,img:"https://images.unsplash.com/photo-1588776814546-b9b97d69b1b3"},
+{name:"ALORA Vitamin C",price:130,img:"https://images.unsplash.com/photo-1612817288484-6f916006741a"}
+];
+
+let cart=[];
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function displayProducts(list){
+const container=document.getElementById("productList");
+container.innerHTML="";
+list.forEach((p,i)=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>${p.price} ريال</p>
+<button onclick="addToCart(${i})">أضف للسلة</button>
+</div>
+`;
+});
+}
+
+function addToCart(index){
+cart.push(products[index]);
+updateCart();
+alert("تمت إضافة المنتج للسلة");
+}
+
+function updateCart(){
+const container=document.getElementById("cartItems");
+container.innerHTML="";
+cart.forEach(item=>{
+container.innerHTML+=`
+<div class="cart-item">
+${item.name} - ${item.price} ريال
+</div>
+`;
+});
+}
+
+function searchProducts(){
+let value=document.getElementById("searchInput").value.toLowerCase();
+let filtered=products.filter(p=>p.name.toLowerCase().includes(value));
+displayProducts(filtered);
+}
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
